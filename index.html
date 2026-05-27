@@ -1,0 +1,506 @@
+   <!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluador Ético IA Clínica</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f0f2f8;color:#1a1a2e;font-size:15px}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:19px;font-weight:800;color:#1a237e;margin-bottom:4px}
+.subtitle{font-size:12px;color:#888;margin-bottom:20px}
+ 
+/* PASOS */
+.steps{display:flex;border-radius:10px;overflow:hidden;border:1px solid #dde1f0;margin-bottom:20px;background:#fff}
+.step{flex:1;padding:10px 4px;text-align:center;font-size:11px;font-weight:700;color:#bbb;border-right:1px solid #dde1f0}
+.step:last-child{border-right:none}
+.step b{display:block;font-size:17px;font-weight:800}
+.step.on{background:#1a237e;color:#fff}
+.step.ok{background:#e8f5e9;color:#2e7d32}
+ 
+/* TARJETA BASE */
+.card{background:#fff;border-radius:12px;border:1px solid #dde1f0;padding:20px;margin-bottom:16px}
+.card h2{font-size:15px;font-weight:700;color:#1a237e;margin-bottom:8px}
+.card p{font-size:13px;color:#666;margin-bottom:14px;line-height:1.5}
+input[type=text],textarea{width:100%;padding:10px 13px;border:1.5px solid #dde1f0;border-radius:8px;font-size:14px;font-family:inherit;color:#222;margin-bottom:10px;display:block}
+input[type=text]:focus,textarea:focus{outline:none;border-color:#3f51b5}
+textarea{min-height:75px;resize:vertical}
+.flabel{font-size:11px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;display:block}
+ 
+/* EJEMPLOS */
+.exrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.exbtn{background:#f0f2ff;color:#3f51b5;border:1px solid #c5cae9;border-radius:14px;padding:4px 12px;font-size:11px;cursor:pointer}
+.exbtn:hover{background:#3f51b5;color:#fff}
+ 
+/* DIMENSIÓN */
+.dim{background:#fff;border-radius:12px;border:1px solid #dde1f0;margin-bottom:14px;overflow:hidden}
+.dim-head{padding:14px 18px 10px;border-bottom:1px solid #f0f2f8;display:flex;align-items:center;gap:10px}
+.dim-ico{font-size:20px;flex-shrink:0}
+.dim-title{font-size:14px;font-weight:700;color:#1a237e}
+.dim-sub{font-size:11px;color:#888;margin-top:1px}
+.tag{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px;margin-top:3px;text-transform:uppercase;letter-spacing:.04em}
+.tp{background:#e8eaf6;color:#3f51b5}
+.ts{background:#fce4ec;color:#c2185b}
+.qs{padding:12px 18px 16px}
+.qi{margin-bottom:10px}
+.qi:last-child{margin-bottom:0}
+.ql{font-size:13px;color:#333;font-weight:500;margin-bottom:6px;line-height:1.4}
+.opts{display:flex;gap:7px;flex-wrap:wrap}
+.ob{padding:6px 13px;border-radius:7px;border:1.5px solid #dde1f0;background:#f8f9ff;font-size:12px;font-weight:600;cursor:pointer;color:#555;transition:all .15s}
+.ob:hover{border-color:#9fa8da;background:#eef0fd}
+.ob.sl{background:#e8f5e9;border-color:#66bb6a;color:#2e7d32}
+.ob.sm{background:#fff8e1;border-color:#ffa726;color:#e65100}
+.ob.sh{background:#ffebee;border-color:#ef5350;color:#b71c1c}
+ 
+/* NAV */
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.btnp{background:#1a237e;color:#fff;border:none;border-radius:9px;padding:11px 26px;font-size:14px;font-weight:700;cursor:pointer}
+.btnp:hover{background:#283593}
+.btns{background:#fff;color:#555;border:1.5px solid #dde1f0;border-radius:9px;padding:11px 20px;font-size:14px;font-weight:600;cursor:pointer}
+.btns:hover{border-color:#9fa8da;color:#3f51b5}
+.btnr{background:#c62828;color:#fff;border:none;border-radius:9px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.btnr:hover{background:#b71c1c}
+ 
+/* ALERTA */
+.alert{background:#fff3e0;border:1px solid #ffb74d;border-radius:9px;padding:11px 15px;font-size:13px;color:#e65100;margin-bottom:14px;display:none}
+ 
+/* RESULTADOS */
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.sc{border-radius:9px;padding:14px;text-align:center}
+.sc b{display:block;font-size:30px;font-weight:800;line-height:1}
+.sc span{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.sc.l{background:#e8f5e9}.sc.l b,.sc.l span{color:#2e7d32}
+.sc.m{background:#fff8e1}.sc.m b,.sc.m span{color:#e65100}
+.sc.h{background:#ffebee}.sc.h b,.sc.h span{color:#b71c1c}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:18px}
+.rc{background:#fff;border-radius:10px;border:1px solid #e8eaf0;padding:14px;position:relative;overflow:hidden}
+.rc::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.rc.low::before{background:#43a047}
+.rc.medium::before{background:#fb8c00}
+.rc.high::before{background:#e53935}
+.rname{font-size:12px;font-weight:700;color:#222;margin:8px 0 6px}
+.rbadge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:14px;font-size:10px;font-weight:700}
+.rbadge.low{background:#e8f5e9;color:#2e7d32}
+.rbadge.medium{background:#fff8e1;color:#e65100}
+.rbadge.high{background:#ffebee;color:#b71c1c}
+.dot{width:6px;height:6px;border-radius:50%}
+.low .dot{background:#43a047}.medium .dot{background:#fb8c00}.high .dot{background:#e53935}
+.rsec{background:#fff;border-radius:12px;border:1px solid #dde1f0;padding:20px;margin-bottom:16px}
+.rsec h3{font-size:12px;font-weight:700;color:#1a237e;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
+.ri{border-left:4px solid #e0e0e0;padding:11px 14px;margin-bottom:9px;border-radius:0 8px 8px 0}
+.ri:last-child{margin-bottom:0}
+.ri.high{border-left-color:#e53935;background:#fff8f8}
+.ri.medium{border-left-color:#fb8c00;background:#fffbf5}
+.ri.low{border-left-color:#43a047;background:#f6fbf6}
+.ri-title{font-size:13px;font-weight:700;color:#222;margin-bottom:5px}
+.ri-body{font-size:12px;color:#555;line-height:1.6}
+.ri-body ul{padding-left:16px;margin-top:3px}
+.ri-body li{margin-bottom:2px}
+.footer{text-align:center;font-size:10px;color:#aaa;margin-top:30px;line-height:1.8;border-top:1px solid #eee;padding-top:16px}
+ 
+/* PRINT */
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;font-size:12px}
+  .no-print{display:none !important}
+  .steps,.nav,.btnp,.btns,.btnr,.alert,.exrow,.exbtn{display:none !important}
+  .wrap{padding:0;max-width:100%}
+  .rc{border:1px solid #ddd;page-break-inside:avoid}
+  .ri{page-break-inside:avoid}
+  .sc.l{background:#e8f5e9 !important}.sc.m{background:#fff8e1 !important}.sc.h{background:#ffebee !important}
+  .rc.low::before{background:#43a047 !important}.rc.medium::before{background:#fb8c00 !important}.rc.high::before{background:#e53935 !important}
+  .rbadge.low{background:#e8f5e9 !important;color:#2e7d32 !important}
+  .rbadge.medium{background:#fff8e1 !important;color:#e65100 !important}
+  .rbadge.high{background:#ffebee !important;color:#b71c1c !important}
+  .ri.high{background:#fff8f8 !important;border-left-color:#e53935 !important}
+  .ri.medium{background:#fffbf5 !important;border-left-color:#fb8c00 !important}
+  .ri.low{background:#f6fbf6 !important;border-left-color:#43a047 !important}
+  @page{margin:15mm;size:A4}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ 
+<h1>🏥 Evaluador Ético de IA Clínica</h1>
+<div class="subtitle">4 pilares bioéticos · 6 desafíos específicos IA en salud · JMF Carreira (2025)</div>
+ 
+<div class="steps" id="steps">
+  <div class="step on" id="st1"><b>1</b>Caso</div>
+  <div class="step" id="st2"><b>2</b>Pilares</div>
+  <div class="step" id="st3"><b>3</b>Desafíos IA</div>
+  <div class="step" id="st4"><b>4</b>Resultados</div>
+</div>
+ 
+<!-- PANTALLA 1 -->
+<div id="s1">
+  <div class="card">
+    <h2>Describe el caso clínico</h2>
+    <p>Proporciona la información básica del sistema de IA a evaluar.</p>
+    <span class="flabel">Nombre del caso</span>
+    <input type="text" id="cname" placeholder="Ej: Predicción de reingresos en cardiología">
+    <span class="flabel">Descripción breve (opcional)</span>
+    <textarea id="cdesc" placeholder="Describe el sistema, su función y el contexto de uso clínico..."></textarea>
+    <span class="flabel">Ejemplos orientativos:</span>
+    <div class="exrow">
+      <button class="exbtn" onclick="loadEx(0)">Predicción de reingresos</button>
+      <button class="exbtn" onclick="loadEx(1)">Diagnóstico por imagen</button>
+      <button class="exbtn" onclick="loadEx(2)">Chatbot de triaje</button>
+      <button class="exbtn" onclick="loadEx(3)">Priorización de UCI</button>
+    </div>
+  </div>
+  <div class="nav">
+    <span></span>
+    <button class="btnp" onclick="goS2()">Comenzar evaluación →</button>
+  </div>
+</div>
+ 
+<!-- PANTALLA 2 -->
+<div id="s2" style="display:none">
+  <div class="alert" id="al2">⚠️ Responde todas las preguntas antes de continuar.</div>
+ 
+  <div class="dim">
+    <div class="dim-head"><div class="dim-ico">🧑‍⚕️</div><div><div class="dim-title">Autonomía</div><div class="dim-sub">Respeto al paciente como agente decisor informado</div><span class="tag tp">Pilar bioético</span></div></div>
+    <div class="qs">
+      <div class="qi" id="qi-aut1"><div class="ql">¿Se informa al paciente de que un sistema de IA participa en su atención?</div><div class="opts"><button class="ob" onclick="ans('aut1','low',this)">✅ Sí, siempre</button><button class="ob" onclick="ans('aut1','medium',this)">⚠️ A veces</button><button class="ob" onclick="ans('aut1','high',this)">❌ No / no previsto</button></div></div>
+      <div class="qi" id="qi-aut2"><div class="ql">¿El paciente puede rechazar el uso de la IA en su caso?</div><div class="opts"><button class="ob" onclick="ans('aut2','low',this)">✅ Sí, con alternativa</button><button class="ob" onclick="ans('aut2','medium',this)">⚠️ No está claro</button><button class="ob" onclick="ans('aut2','high',this)">❌ No puede rechazarla</button></div></div>
+      <div class="qi" id="qi-aut3"><div class="ql">¿La decisión final siempre recae en el paciente o su representante?</div><div class="opts"><button class="ob" onclick="ans('aut3','low',this)">✅ Siempre</button><button class="ob" onclick="ans('aut3','medium',this)">⚠️ Generalmente</button><button class="ob" onclick="ans('aut3','high',this)">❌ La IA decide</button></div></div>
+    </div>
+  </div>
+ 
+  <div class="dim">
+    <div class="dim-head"><div class="dim-ico">❤️</div><div><div class="dim-title">Beneficencia</div><div class="dim-sub">La IA debe procurar activamente el bien del paciente</div><span class="tag tp">Pilar bioético</span></div></div>
+    <div class="qs">
+      <div class="qi" id="qi-ben1"><div class="ql">¿Existe evidencia clínica publicada de que el sistema mejora resultados del paciente?</div><div class="opts"><button class="ob" onclick="ans('ben1','low',this)">✅ Evidencia sólida</button><button class="ob" onclick="ans('ben1','medium',this)">⚠️ Preliminar</button><button class="ob" onclick="ans('ben1','high',this)">❌ Sin evidencia</button></div></div>
+      <div class="qi" id="qi-ben2"><div class="ql">¿El sistema fue diseñado con objetivos centrados en el paciente (no solo en eficiencia)?</div><div class="opts"><button class="ob" onclick="ans('ben2','low',this)">✅ Centrado en el paciente</button><button class="ob" onclick="ans('ben2','medium',this)">⚠️ Objetivo mixto</button><button class="ob" onclick="ans('ben2','high',this)">❌ Centrado en costes</button></div></div>
+    </div>
+  </div>
+ 
+  <div class="dim">
+    <div class="dim-head"><div class="dim-ico">🛡️</div><div><div class="dim-title">No maleficencia</div><div class="dim-sub">Evitar daños derivados del uso inadecuado de la IA</div><span class="tag tp">Pilar bioético</span></div></div>
+    <div class="qs">
+      <div class="qi" id="qi-mal1"><div class="ql">¿Existe supervisión humana obligatoria antes de aplicar las recomendaciones de la IA en decisiones críticas?</div><div class="opts"><button class="ob" onclick="ans('mal1','low',this)">✅ Siempre</button><button class="ob" onclick="ans('mal1','medium',this)">⚠️ Solo a veces</button><button class="ob" onclick="ans('mal1','high',this)">❌ Sin supervisión</button></div></div>
+      <div class="qi" id="qi-mal2"><div class="ql">¿Existe un protocolo formal de gestión de errores y eventos adversos relacionados con la IA?</div><div class="opts"><button class="ob" onclick="ans('mal2','low',this)">✅ Sí, documentado</button><button class="ob" onclick="ans('mal2','medium',this)">⚠️ En desarrollo</button><button class="ob" onclick="ans('mal2','high',this)">❌ No existe</button></div></div>
+    </div>
+  </div>
+ 
+  <div class="dim">
+    <div class="dim-head"><div class="dim-ico">⚖️</div><div><div class="dim-title">Justicia</div><div class="dim-sub">Acceso equitativo y distribución justa de beneficios</div><span class="tag tp">Pilar bioético</span></div></div>
+    <div class="qs">
+      <div class="qi" id="qi-jus1"><div class="ql">¿El sistema es accesible para todos los pacientes (sin barreras de idioma, nivel digital o situación socioeconómica)?</div><div class="opts"><button class="ob" onclick="ans('jus1','low',this)">✅ Acceso universal</button><button class="ob" onclick="ans('jus1','medium',this)">⚠️ Con algunas barreras</button><button class="ob" onclick="ans('jus1','high',this)">❌ Acceso muy limitado</button></div></div>
+      <div class="qi" id="qi-jus2"><div class="ql">¿Se han analizado los efectos sobre grupos vulnerables o históricamente desfavorecidos?</div><div class="opts"><button class="ob" onclick="ans('jus2','low',this)">✅ Sí, documentado</button><button class="ob" onclick="ans('jus2','medium',this)">⚠️ Análisis parcial</button><button class="ob" onclick="ans('jus2','high',this)">❌ No analizado</button></div></div>
+    </div>
+  </div>
+ 
+  <div class="nav">
+    <button class="btns" onclick="show(1)">← Atrás</button>
+    <span style="font-size:12px;color:#999">Paso 2 de 3</span>
+    <button class="btnp" onclick="goS3()">Siguientes →</button>
+  </div>
+</div>
+ 
+<!-- PANTALLA 3 -->
+<div id="s3" style="display:none">
+  <div class="alert" id="al3">⚠️ Responde todas las preguntas antes de continuar.</div>
+ 
+  <div class="dim">
+    <div class="dim-head"><div class="dim-ico">🔒</div><div><div class="dim-title">Privacidad y uso de datos</div><div class="dim-sub">Protección de datos sensibles y cumplimiento del RGPD</div><span class="tag ts">Desafío IA</span></div></div>
+    <div class="qs">
+      <div class="qi" id="qi-pri1"><div class="ql">¿Los datos clínicos utilizados están anonimizados o seudonimizados?</div><div class="opts"><button class="ob" onclick="ans('pri1','low',this)">✅ Completamente</button><button class="ob" onclick="ans('pri1','medium',this)">⚠️ Parcialmente</button><button class="ob" onclick="ans('pri1','high',this)">❌ No / datos identificables</button></div></div>
+      <div class="qi" id="qi-pri2"><div class="ql">¿Se obtuvo consentimiento explícito e informado para el uso de datos en el sistema de IA?</div><div class="opts"><button class="ob" onclick="ans('pri2','low',this)">✅ Sí, siempre</button><button class="ob" onclick="ans('pri2','medium',this)">⚠️ Solo consentimiento general</button><button class="ob" onclick="ans('pri2','high',this)">❌ No / insuficiente</button></div></div>
+      <div class="qi" id="qi-pri3"><div class="ql">¿Se han implementado medidas técnicas de privacidad (aprendizaje federado, cifrado diferencial, etc.)?</div><div class="opts"><button class="ob" onclick="ans('pri3','low',this)">✅ Sí</button><button class="ob" onclick="ans('pri3','medium',this)">⚠️ Medidas básicas</button><button class="ob" onclick="ans('pri3','high',this)">❌ No / desconocido</button></div></div>
+    </div>
+  </div>
+ 
+  <div class="dim">
+    <div class="dim-head"><div class="dim-ico">📊</div><div><div class="dim-title">Sesgos algorítmicos y desigualdades</div><div class="dim-sub">Riesgo de decisiones injustas o "mathwashing"</div><span class="tag ts">Desafío IA</span></div></div>
+    <div class="qs">
+      <div class="qi" id="qi-ses1"><div class="ql">¿Los datos de entrenamiento son representativos de la población real (género, etnia, edad, nivel socioeconómico)?</div><div class="opts"><button class="ob" onclick="ans('ses1','low',this)">✅ Sí, diverso</button><button class="ob" onclick="ans('ses1','medium',this)">⚠️ Parcialmente</button><button class="ob" onclick="ans('ses1','high',this)">❌ Homogéneos / sesgados</button></div></div>
+      <div class="qi" id="qi-ses2"><div class="ql">¿Se han realizado auditorías de equidad (fairness) antes del despliegue y durante su uso?</div><div class="opts"><button class="ob" onclick="ans('ses2','low',this)">✅ Auditorías formales</button><button class="ob" onclick="ans('ses2','medium',this)">⚠️ Solo informales</button><button class="ob" onclick="ans('ses2','high',this)">❌ No realizadas</button></div></div>
+    </div>
+  </div>
+ 
+  <div class="dim">
+    <div class="dim-head"><div class="dim-ico">🤝</div><div><div class="dim-title">Deshumanización de la atención</div><div class="dim-sub">Preservar la relación empática médico-paciente</div><span class="tag ts">Desafío IA</span></div></div>
+    <div class="qs">
+      <div class="qi" id="qi-des1"><div class="ql">¿El sistema está diseñado para apoyar al profesional sanitario, no para reemplazarlo?</div><div class="opts"><button class="ob" onclick="ans('des1','low',this)">✅ Claramente de apoyo</button><button class="ob" onclick="ans('des1','medium',this)">⚠️ Rol ambiguo</button><button class="ob" onclick="ans('des1','high',this)">❌ Reemplaza al profesional</button></div></div>
+      <div class="qi" id="qi-des2"><div class="ql">¿El paciente tiene siempre acceso a un profesional humano si lo solicita?</div><div class="opts"><button class="ob" onclick="ans('des2','low',this)">✅ Siempre garantizado</button><button class="ob" onclick="ans('des2','medium',this)">⚠️ Con dificultades</button><button class="ob" onclick="ans('des2','high',this)">❌ Solo atiende la IA</button></div></div>
+    </div>
+  </div>
+ 
+  <div class="dim">
+    <div class="dim-head"><div class="dim-ico">🔎</div><div><div class="dim-title">Caja negra / Explicabilidad (XAI)</div><div class="dim-sub">Transparencia y comprensibilidad del algoritmo</div><span class="tag ts">Desafío IA</span></div></div>
+    <div class="qs">
+      <div class="qi" id="qi-xai1"><div class="ql">¿El sistema puede explicar en lenguaje comprensible por qué genera cada recomendación?</div><div class="opts"><button class="ob" onclick="ans('xai1','low',this)">✅ Sí, siempre</button><button class="ob" onclick="ans('xai1','medium',this)">⚠️ Explicación parcial</button><button class="ob" onclick="ans('xai1','high',this)">❌ Caja negra completa</button></div></div>
+      <div class="qi" id="qi-xai2"><div class="ql">¿El algoritmo es auditable por terceros independientes (trazabilidad, documentación técnica)?</div><div class="opts"><button class="ob" onclick="ans('xai2','low',this)">✅ Sí, auditable</button><button class="ob" onclick="ans('xai2','medium',this)">⚠️ Documentación parcial</button><button class="ob" onclick="ans('xai2','high',this)">❌ Opaco</button></div></div>
+    </div>
+  </div>
+ 
+  <div class="dim">
+    <div class="dim-head"><div class="dim-ico">⚡</div><div><div class="dim-title">Determinación de la responsabilidad</div><div class="dim-sub">Claridad en la cadena de responsabilidad ante errores</div><span class="tag ts">Desafío IA</span></div></div>
+    <div class="qs">
+      <div class="qi" id="qi-res1"><div class="ql">¿Existe un documento que defina quién responde (médico, hospital, proveedor) ante un error del sistema?</div><div class="opts"><button class="ob" onclick="ans('res1','low',this)">✅ Documentado y firmado</button><button class="ob" onclick="ans('res1','medium',this)">⚠️ Acuerdo informal</button><button class="ob" onclick="ans('res1','high',this)">❌ No definido</button></div></div>
+      <div class="qi" id="qi-res2"><div class="ql">¿El contrato con el proveedor contempla la distribución de responsabilidad según la Ley de IA de la UE?</div><div class="opts"><button class="ob" onclick="ans('res2','low',this)">✅ Sí, explícitamente</button><button class="ob" onclick="ans('res2','medium',this)">⚠️ Parcialmente</button><button class="ob" onclick="ans('res2','high',this)">❌ No / no revisado</button></div></div>
+    </div>
+  </div>
+ 
+  <div class="dim">
+    <div class="dim-head"><div class="dim-ico">✅</div><div><div class="dim-title">Fiabilidad y validación médica</div><div class="dim-sub">Validación clínica rigurosa y monitoreo continuo</div><span class="tag ts">Desafío IA</span></div></div>
+    <div class="qs">
+      <div class="qi" id="qi-fia1"><div class="ql">¿El sistema fue validado clínicamente en condiciones reales antes de su despliegue?</div><div class="opts"><button class="ob" onclick="ans('fia1','low',this)">✅ Validación rigurosa</button><button class="ob" onclick="ans('fia1','medium',this)">⚠️ Validación parcial</button><button class="ob" onclick="ans('fia1','high',this)">❌ Solo benchmarks</button></div></div>
+      <div class="qi" id="qi-fia2"><div class="ql">¿Existe un sistema de monitoreo continuo del rendimiento y un plan de revalidación periódica?</div><div class="opts"><button class="ob" onclick="ans('fia2','low',this)">✅ Activo y documentado</button><button class="ob" onclick="ans('fia2','medium',this)">⚠️ Monitoreo básico</button><button class="ob" onclick="ans('fia2','high',this)">❌ Sin seguimiento</button></div></div>
+    </div>
+  </div>
+ 
+  <div class="nav">
+    <button class="btns" onclick="show(2)">← Atrás</button>
+    <span style="font-size:12px;color:#999">Paso 3 de 3</span>
+    <button class="btnp" onclick="goS4()">Ver resultados →</button>
+  </div>
+</div>
+ 
+<!-- PANTALLA 4: RESULTADOS -->
+<div id="s4" style="display:none">
+ 
+  <!-- Bloque del caso (visible solo al imprimir) -->
+  <div id="printInfo" style="display:none;background:#f5f6fa;border:1px solid #dde1f0;border-radius:8px;padding:14px 18px;margin-bottom:14px">
+    <div style="font-size:10px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px">Caso evaluado</div>
+    <div id="piName" style="font-size:14px;font-weight:700;color:#1a237e;margin-bottom:3px"></div>
+    <div id="piDesc" style="font-size:12px;color:#555;line-height:1.5"></div>
+    <div id="piDate" style="font-size:10px;color:#999;margin-top:6px"></div>
+  </div>
+ 
+  <div class="card" style="margin-bottom:16px">
+    <h2>Informe de evaluación ética</h2>
+    <div id="rCaseName" style="font-size:13px;color:#666;margin-bottom:14px"></div>
+    <div class="sum">
+      <div class="sc l"><b id="nLow">0</b><span>Riesgo bajo</span></div>
+      <div class="sc m"><b id="nMed">0</b><span>Riesgo medio</span></div>
+      <div class="sc h"><b id="nHigh">0</b><span>Riesgo alto</span></div>
+    </div>
+  </div>
+ 
+  <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Dashboard — 10 dimensiones éticas</div>
+  <div class="rgrid" id="rgrid"></div>
+ 
+  <div class="rsec">
+    <h3>Recomendaciones de mitigación</h3>
+    <div id="recs"></div>
+  </div>
+ 
+  <div class="nav no-print">
+    <button class="btns" onclick="reset()">🔄 Evaluar otro caso</button>
+    <button class="btnr" onclick="doPrint()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM8 17h8v1.5H8V17zm0-3h8v1.5H8V14zm0-3h4v1.5H8V11z"/></svg>
+      Descargar informe PDF
+    </button>
+  </div>
+ 
+  <div class="footer">
+    <strong>Prototipo conceptual de Bioética &amp; IA</strong><br>
+    Basado en los 6 Desafíos Éticos de JMF Carreira (2025) y los Principios de Bioética (Beauchamp &amp; Childress)<br>
+    Este evaluador es orientativo. No sustituye el juicio de un Comité de Ética Clínica.
+  </div>
+</div>
+ 
+</div><!-- /wrap -->
+ 
+<script>
+var A = {};
+ 
+var DIMS = {
+  autonomia:       {name:'Autonomía',              ico:'🧑‍⚕️', type:'p', qs:['aut1','aut2','aut3']},
+  beneficencia:    {name:'Beneficencia',           ico:'❤️',  type:'p', qs:['ben1','ben2']},
+  nomaleficencia:  {name:'No maleficencia',        ico:'🛡️',  type:'p', qs:['mal1','mal2']},
+  justicia:        {name:'Justicia',               ico:'⚖️',  type:'p', qs:['jus1','jus2']},
+  privacidad:      {name:'Privacidad y datos',     ico:'🔒',  type:'s', qs:['pri1','pri2','pri3']},
+  sesgo:           {name:'Sesgos y desigualdad',   ico:'📊',  type:'s', qs:['ses1','ses2']},
+  deshumanizacion: {name:'Deshumanización',        ico:'🤝',  type:'s', qs:['des1','des2']},
+  cajanegra:       {name:'Caja negra / XAI',       ico:'🔎',  type:'s', qs:['xai1','xai2']},
+  responsabilidad: {name:'Responsabilidad',        ico:'⚡',  type:'s', qs:['res1','res2']},
+  fiabilidad:      {name:'Fiabilidad y validación',ico:'✅',  type:'s', qs:['fia1','fia2']}
+};
+ 
+var RECS = {
+  autonomia:{
+    high:['Implementar consentimiento informado explícito para el uso de IA.','Garantizar que el paciente pueda rechazar el sistema con alternativa equivalente.','Informar en lenguaje comprensible qué datos se usan y para qué fin.'],
+    medium:['Revisar formularios de consentimiento para incluir mención explícita al uso de IA.','Crear canales claros para que el paciente consulte u objete.'],
+    low:['Mantener y documentar los procesos actuales de consentimiento.']
+  },
+  beneficencia:{
+    high:['Suspender el uso hasta disponer de validación clínica rigurosa.','Diseñar estudios prospectivos para demostrar beneficio real en pacientes.'],
+    medium:['Documentar beneficios esperados con datos preliminares.','Establecer métricas de resultado centradas en el bienestar del paciente.'],
+    low:['Continuar monitoreando resultados y publicar hallazgos.']
+  },
+  nomaleficencia:{
+    high:['Implementar supervisión humana obligatoria en todas las decisiones críticas.','Crear un protocolo formal de gestión de eventos adversos con IA.','Definir procedimientos de retirada del sistema si se detectan daños.'],
+    medium:['Establecer umbrales de alerta para activar revisión clínica obligatoria.','Documentar y analizar todos los incidentes relacionados con el sistema.'],
+    low:['Mantener el registro de seguridad y actualizar protocolos periódicamente.']
+  },
+  justicia:{
+    high:['Auditar el sistema para detectar grupos excluidos o perjudicados.','Garantizar acceso equitativo independientemente de características sociodemográficas.','Revisar los criterios de diseño para eliminar discriminación estructural.'],
+    medium:['Monitorear indicadores de equidad desglosados por grupos demográficos.','Diseñar interfaces accesibles para personas con barreras idiomáticas o digitales.'],
+    low:['Publicar métricas de acceso y equidad periódicamente.']
+  },
+  privacidad:{
+    high:['Implementar anonimización o seudonimización de todos los datos clínicos.','Revisar el cumplimiento del RGPD y normativa española de protección de datos.','Evaluar el uso de datos sintéticos o aprendizaje federado como alternativa.','Establecer marcos robustos de gobernanza del dato con registros de actividad.'],
+    medium:['Auditar flujos de datos para identificar puntos de riesgo.','Implementar mecanismos de consentimiento granulares para usos secundarios.'],
+    low:['Revisar anualmente el registro de actividades de tratamiento.']
+  },
+  sesgo:{
+    high:['Diversificar el conjunto de datos de entrenamiento para representar toda la población.','Implementar métricas rigurosas de equidad antes y después del despliegue.','Realizar auditorías externas de sesgo por equipos independientes.','Documentar y hacer transparentes todos los supuestos de diseño del algoritmo.'],
+    medium:['Analizar el rendimiento del sistema desglosado por subgrupos demográficos.','Establecer monitoreo continuo para detectar deriva de sesgo (bias drift).'],
+    low:['Publicar los resultados de auditorías de equidad.']
+  },
+  deshumanizacion:{
+    high:['Rediseñar el flujo para que la IA apoye y no reemplace la decisión clínica.','Garantizar acceso permanente a un profesional humano para cualquier paciente.','Incorporar la perspectiva del paciente sobre su experiencia de atención con IA.'],
+    medium:['Usar la IA para liberar tiempo en tareas repetitivas y dedicarlo a "alto contacto".','Formar al personal en cómo mantener la relación terapéutica en entornos con IA.'],
+    low:['Medir regularmente la satisfacción del paciente con la atención recibida.']
+  },
+  cajanegra:{
+    high:['Priorizar técnicas de IA explicable (XAI: LIME, SHAP, modelos intrínsecos).','Exigir al proveedor documentación técnica completa y trazabilidad de cada decisión.','Cumplir con el principio de explicabilidad de la Ley de IA de la UE (Art. 13).','Implementar auditorías periódicas por terceros independientes.'],
+    medium:['Solicitar al desarrollador informes de interpretabilidad periódicos.','Establecer umbrales de confianza mínimos por debajo de los cuales la IA no actúa.'],
+    low:['Mantener actualizada la documentación técnica y compartirla con el equipo clínico.']
+  },
+  responsabilidad:{
+    high:['Establecer un protocolo escrito que defina la cadena de responsabilidad completa.','Revisar contratos con proveedores bajo la Ley de IA de la UE.','Consultar con el área jurídica sobre la aplicabilidad del marco europeo.','Fomentar el diálogo interdisciplinario entre juristas, éticos, clínicos y desarrolladores.'],
+    medium:['Documentar el rol de supervisión del médico en cada decisión asistida por IA.','Crear un registro de incidentes con IA y su resolución.'],
+    low:['Revisar anualmente los marcos de responsabilidad con el equipo legal.']
+  },
+  fiabilidad:{
+    high:['Realizar validación clínica prospectiva en entorno real antes del despliegue completo.','Establecer monitoreo continuo del rendimiento (detección de model drift).','Definir criterios claros para retirada o suspensión del sistema si el rendimiento decae.','Asignar recursos y personal dedicado a la gestión del ciclo de vida de la IA.'],
+    medium:['Programar revalidaciones periódicas (cada 6 meses) con datos clínicos reales.','Implementar alertas automáticas ante caídas de rendimiento.'],
+    low:['Publicar resultados de validación y mantener el registro de rendimiento actualizado.']
+  }
+};
+ 
+var EX = [
+  {n:'Predicción de reingresos en cardiología', d:'Sistema de ML que analiza el historial clínico para predecir la probabilidad de reingreso en los 30 días posteriores al alta. Genera una alerta automática que el médico puede o no revisar.'},
+  {n:'Diagnóstico por imagen en dermatología', d:'IA para clasificación de lesiones cutáneas mediante imágenes dermatoscópicas. Entrenada principalmente con datos de pacientes caucásicos. El médico recibe diagnóstico sin ver las variables que lo determinaron.'},
+  {n:'Chatbot de triaje en urgencias', d:'Agente conversacional que evalúa síntomas y asigna prioridad de atención sin intervención humana directa. Atiende también a pacientes con barreras idiomáticas.'},
+  {n:'Priorización de camas en UCI', d:'Algoritmo que pondera la supervivencia esperada para asignar recursos escasos en UCI. Entrenado con datos históricos. No existe protocolo de responsabilidad si el sistema comete un error.'}
+];
+ 
+function loadEx(i){ document.getElementById('cname').value=EX[i].n; document.getElementById('cdesc').value=EX[i].d; }
+ 
+function show(n){
+  ['s1','s2','s3','s4'].forEach(function(id){ document.getElementById(id).style.display='none'; });
+  document.getElementById('s'+n).style.display='block';
+  ['st1','st2','st3','st4'].forEach(function(id,i){
+    var el=document.getElementById(id);
+    el.className='step';
+    if(i+1<n) el.className='step ok';
+    if(i+1===n) el.className='step on';
+  });
+  window.scrollTo(0,0);
+}
+ 
+var S2QS=['aut1','aut2','aut3','ben1','ben2','mal1','mal2','jus1','jus2'];
+var S3QS=['pri1','pri2','pri3','ses1','ses2','des1','des2','xai1','xai2','res1','res2','fia1','fia2'];
+ 
+function allDone(qs){ return qs.every(function(q){ return A[q]!==undefined; }); }
+ 
+function goS2(){ show(2); }
+ 
+function goS3(){
+  if(!allDone(S2QS)){
+    var al=document.getElementById('al2'); al.style.display='block';
+    al.scrollIntoView({behavior:'smooth',block:'center'}); return;
+  }
+  document.getElementById('al2').style.display='none';
+  show(3);
+}
+ 
+function goS4(){
+  if(!allDone(S3QS)){
+    var al=document.getElementById('al3'); al.style.display='block';
+    al.scrollIntoView({behavior:'smooth',block:'center'}); return;
+  }
+  document.getElementById('al3').style.display='none';
+  buildResults();
+  show(4);
+}
+ 
+function ans(qid, risk, btn){
+  A[qid]=risk;
+  var parent=btn.parentNode;
+  var btns=parent.querySelectorAll('.ob');
+  for(var i=0;i<btns.length;i++) btns[i].className='ob';
+  btn.className='ob s'+risk.charAt(0);
+}
+ 
+function dimRisk(dim){
+  var qs=DIMS[dim].qs;
+  var h=0,m=0;
+  for(var i=0;i<qs.length;i++){
+    var v=A[qs[i]]||'low';
+    if(v==='high') h++;
+    if(v==='medium') m++;
+  }
+  if(h>=1) return 'high';
+  if(m>=1) return 'medium';
+  return 'low';
+}
+ 
+function buildResults(){
+  var cn=document.getElementById('cname').value.trim()||'Caso sin nombre';
+  document.getElementById('rCaseName').textContent=cn;
+ 
+  var results={};
+  var lo=0,me=0,hi=0;
+  for(var dim in DIMS){
+    results[dim]=dimRisk(dim);
+    if(results[dim]==='low') lo++;
+    else if(results[dim]==='medium') me++;
+    else hi++;
+  }
+  document.getElementById('nLow').textContent=lo;
+  document.getElementById('nMed').textContent=me;
+  document.getElementById('nHigh').textContent=hi;
+ 
+  var LBL={high:'Riesgo alto',medium:'Riesgo medio',low:'Riesgo bajo'};
+  var g=document.getElementById('rgrid'); g.innerHTML='';
+  for(var d in DIMS){
+    var risk=results[d]; var dd=DIMS[d];
+    var tg=dd.type==='p'?'<span class="tag tp">Pilar bioético</span>':'<span class="tag ts">Desafío IA</span>';
+    g.innerHTML+='<div class="rc '+risk+'"><div style="font-size:18px">'+dd.ico+'</div><div class="rname">'+dd.name+'</div>'+tg+'<div style="margin-top:7px"><span class="rbadge '+risk+'"><span class="dot"></span>'+LBL[risk]+'</span></div></div>';
+  }
+ 
+  var r=document.getElementById('recs'); r.innerHTML='';
+  var order=['high','medium','low'];
+  var icons={high:'🔴',medium:'🟡',low:'🟢'};
+  for(var ri=0;ri<order.length;ri++){
+    var rk=order[ri];
+    for(var d2 in DIMS){
+      if(results[d2]!==rk) continue;
+      var acts=RECS[d2][rk];
+      var li=''; for(var ai=0;ai<acts.length;ai++) li+='<li>'+acts[ai]+'</li>';
+      r.innerHTML+='<div class="ri '+rk+'"><div class="ri-title">'+DIMS[d2].ico+' '+DIMS[d2].name+' — '+icons[rk]+' '+LBL[rk]+'</div><div class="ri-body"><ul>'+li+'</ul></div></div>';
+    }
+  }
+}
+ 
+function doPrint(){
+  var cn=document.getElementById('cname').value.trim()||'Caso sin nombre';
+  var cd=document.getElementById('cdesc').value.trim();
+  var now=new Date();
+  var ds=now.toLocaleDateString('es-ES',{day:'2-digit',month:'long',year:'numeric'})+' — '+now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('piName').textContent=cn;
+  document.getElementById('piDesc').textContent=cd||'(Sin descripción adicional)';
+  document.getElementById('piDate').textContent='Evaluación realizada el: '+ds;
+  document.getElementById('printInfo').style.display='block';
+  window.print();
+  document.getElementById('printInfo').style.display='none';
+}
+ 
+function reset(){
+  A={};
+  document.querySelectorAll('.ob').forEach(function(b){ b.className='ob'; });
+  document.getElementById('cname').value='';
+  document.getElementById('cdesc').value='';
+  show(1);
+}
+</script>
+</body>
+</html>
